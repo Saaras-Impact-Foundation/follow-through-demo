@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saaras Follow-through</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Sora:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <section class="intro">
+        <p class="eyebrow">Saaras Impact Foundation · Pragati prototype</p>
+        <h1>Follow-through</h1>
+        <p class="lede">
+          A missed-call callback that tells a family, in Hinglish, what is blocking their
+          benefit and what to do next.
+        </p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="play-demo">Play 30s demo</button>
+          <button type="button" class="btn" id="reset-demo">Reset</button>
+        </div>
+        <ol class="steps">
+          <li>Family gives a missed call</li>
+          <li>Saaras calls back in Hinglish</li>
+          <li>The stall and next step are explained</li>
+          <li>A human can take over, and the case is logged</li>
+        </ol>
+      </section>
+
+      <section class="phone-wrap" aria-label="Phone prototype">
+        <div class="phone" id="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-status">
+            <span id="clock">12:04</span>
+            <span>Saaras helpline</span>
+          </div>
+          <div class="phone-screen" id="screen">
+            <div class="idle" id="idle-view">
+              <p class="idle-kicker">Missed call</p>
+              <h2>Saaras Follow-through</h2>
+              <p>Give a missed call. We call back and explain your case.</p>
+              <button type="button" class="call-btn" id="missed-call">Give missed call</button>
+            </div>
+
+            <div class="call hidden" id="call-view">
+              <p class="call-state" id="call-state">Calling you back…</p>
+              <div class="avatar" aria-hidden="true">S</div>
+              <h2>Saaras Follow-through</h2>
+              <p class="caller-id" id="caller-id">+91 98XXXX3210</p>
+              <p class="speech" id="speech">Connecting…</p>
+              <div class="keypad">
+                <button type="button" data-key="1">1 · Helpline</button>
+                <button type="button" data-key="2">2 · Repeat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>Sample cases</h2>
+          <p>Demo data only. No live beneficiary records.</p>
+        </div>
+        <div class="case-list" id="case-list"></div>
+        <div class="log">
+          <h3>Follow-up log</h3>
+          <ul id="log-list">
+            <li class="empty">No callback yet.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+    <script src="cases.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
