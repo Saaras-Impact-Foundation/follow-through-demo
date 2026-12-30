@@ -8,6 +8,7 @@
   --white: #ffffff;
   --card: #fffdf6;
   --line: rgba(23, 62, 91, 0.12);
+  --sheet: #0f9d58;
 }
 
 * {
@@ -32,14 +33,16 @@ body {
 .stage {
   width: min(1180px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 2rem 0 3rem;
+  padding: 2rem 0 1.2rem;
   display: grid;
   grid-template-columns: 1.05fr 0.8fr 1fr;
   gap: 1.5rem;
   align-items: start;
 }
 
-.eyebrow {
+.eyebrow,
+.sheet-kicker,
+.answer-kicker {
   margin: 0 0 0.6rem;
   color: var(--blue);
   font-size: 0.78rem;
@@ -64,7 +67,7 @@ h1 {
 .lede,
 .panel p,
 .idle p,
-.case-card p {
+.sheet-note {
   color: var(--muted);
   line-height: 1.55;
 }
@@ -77,8 +80,7 @@ h1 {
 
 .btn,
 .call-btn,
-.keypad button,
-.case-card {
+.keypad button {
   font: inherit;
   cursor: pointer;
 }
@@ -222,8 +224,9 @@ h1 {
 }
 
 .panel,
-.case-card,
-.log {
+.log,
+.answer-card,
+.sheet-panel {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -238,38 +241,36 @@ h1 {
   margin: 0.35rem 0 0.8rem;
 }
 
-.case-list {
-  display: grid;
-  gap: 0.7rem;
+.answer-card {
+  padding: 0.9rem;
+  margin-bottom: 1rem;
 }
 
-.case-card {
-  width: 100%;
-  text-align: left;
-  padding: 0.85rem 0.9rem;
-}
-
-.case-card.active {
+.answer-card.ready {
   border-color: var(--blue);
   box-shadow: inset 0 0 0 1px var(--blue);
 }
 
-.case-card strong {
-  display: block;
-  color: var(--navy);
-  margin-bottom: 0.25rem;
+.answer-card dl {
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
 }
 
-.case-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  color: var(--blue);
+.answer-card dt {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.answer-card dd {
+  margin: 0.1rem 0 0;
+  color: var(--navy);
+  font-weight: 600;
 }
 
 .log {
-  margin-top: 1rem;
   padding: 0.9rem;
 }
 
@@ -285,6 +286,106 @@ h1 {
   border-top: 1px solid var(--line);
 }
 
+.sheet-panel {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 0 auto 2.5rem;
+  overflow: hidden;
+}
+
+.sheet-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+  padding: 1rem 1.1rem 0.8rem;
+  border-bottom: 3px solid var(--sheet);
+}
+
+.sheet-toolbar h2 {
+  font-size: 1.35rem;
+}
+
+.sheet-note {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 0.85rem;
+}
+
+.sheet-scroll {
+  overflow: auto;
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  background: var(--white);
+}
+
+.sheet th,
+.sheet td {
+  border: 1px solid #e2e8e4;
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sheet td:last-child,
+.sheet th:last-child {
+  white-space: normal;
+  min-width: 12rem;
+}
+
+.sheet th {
+  background: #e8f5ee;
+  color: #0b6b3c;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+.sheet tbody tr {
+  cursor: pointer;
+  transition: background 160ms ease, opacity 160ms ease, transform 160ms ease;
+}
+
+.sheet tbody tr.selected {
+  background: #f4f8ff;
+}
+
+.sheet tbody tr.scanning {
+  background: #fff3bf;
+  transform: scale(1.005);
+}
+
+.sheet tbody tr.match {
+  background: #d9f2e3;
+  outline: 2px solid var(--sheet);
+  outline-offset: -2px;
+}
+
+.sheet tbody tr.dim {
+  opacity: 0.38;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status.ok {
+  background: #e5f6ec;
+  color: #0b6b3c;
+}
+
+.status.wait {
+  background: #fff3d6;
+  color: #8a5a00;
+}
+
 .hidden {
   display: none;
 }
@@ -292,5 +393,10 @@ h1 {
 @media (max-width: 980px) {
   .stage {
     grid-template-columns: 1fr;
+  }
+
+  .sheet-toolbar {
+    flex-direction: column;
+    align-items: start;
   }
 }

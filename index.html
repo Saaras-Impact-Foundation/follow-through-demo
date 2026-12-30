@@ -18,8 +18,8 @@
         <p class="eyebrow">Saaras Impact Foundation · Pragati prototype</p>
         <h1>Follow-through</h1>
         <p class="lede">
-          A missed-call callback that tells a family, in Hinglish, what is blocking their
-          benefit and what to do next.
+          A missed-call callback that looks up the field sheet and tells a family, in
+          Hinglish, what is blocking their benefit and what to do next.
         </p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="play-demo">Play 30s demo</button>
@@ -27,8 +27,8 @@
         </div>
         <ol class="steps">
           <li>Family gives a missed call</li>
-          <li>Saaras calls back in Hinglish</li>
-          <li>The stall and next step are explained</li>
+          <li>The tracker is searched by mobile number</li>
+          <li>Policy Status and Remarks become the spoken answer</li>
           <li>A human can take over, and the case is logged</li>
         </ol>
       </section>
@@ -44,7 +44,7 @@
             <div class="idle" id="idle-view">
               <p class="idle-kicker">Missed call</p>
               <h2>Saaras Follow-through</h2>
-              <p>Give a missed call. We call back and explain your case.</p>
+              <p>Give a missed call. We look up the sheet and call back.</p>
               <button type="button" class="call-btn" id="missed-call">Give missed call</button>
             </div>
 
@@ -52,7 +52,7 @@
               <p class="call-state" id="call-state">Calling you back…</p>
               <div class="avatar" aria-hidden="true">S</div>
               <h2>Saaras Follow-through</h2>
-              <p class="caller-id" id="caller-id">+91 98XXXX3210</p>
+              <p class="caller-id" id="caller-id">+91 98XXXX4412</p>
               <p class="speech" id="speech">Connecting…</p>
               <div class="keypad">
                 <button type="button" data-key="1">1 · Helpline</button>
@@ -65,10 +65,18 @@
 
       <aside class="panel">
         <div class="panel-head">
-          <h2>Sample cases</h2>
-          <p>Demo data only. No live beneficiary records.</p>
+          <h2>Lookup</h2>
+          <p id="lookup-status">Waiting for a missed call.</p>
         </div>
-        <div class="case-list" id="case-list"></div>
+        <div class="answer-card" id="answer-card">
+          <p class="answer-kicker">Answer fields</p>
+          <dl>
+            <div><dt>Policy Name</dt><dd id="ans-policy">—</dd></div>
+            <div><dt>Policy Status</dt><dd id="ans-status">—</dd></div>
+            <div><dt>Remarks</dt><dd id="ans-remarks">—</dd></div>
+            <div><dt>Next step</dt><dd id="ans-next">—</dd></div>
+          </dl>
+        </div>
         <div class="log">
           <h3>Follow-up log</h3>
           <ul id="log-list">
@@ -77,6 +85,23 @@
         </div>
       </aside>
     </main>
+
+    <section class="sheet-panel" aria-label="Sample field tracker">
+      <div class="sheet-toolbar">
+        <div>
+          <p class="sheet-kicker">Field tracker</p>
+          <h2 id="sheet-title">Pehal beneficiary list · sample tracker</h2>
+        </div>
+        <p class="sheet-note" id="sheet-note">Sample rows only. No live beneficiary records.</p>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" id="sheet-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <script src="cases.js"></script>
     <script src="app.js"></script>
   </body>

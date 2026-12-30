@@ -1,5 +1,5 @@
-const cases = window.SAARAS_CASES;
-const caseList = document.getElementById("case-list");
+const sheet = window.SAARAS_SHEET;
+const cases = sheet.rows;
 const logList = document.getElementById("log-list");
 const idleView = document.getElementById("idle-view");
 const callView = document.getElementById("call-view");
@@ -9,28 +9,70 @@ const callerId = document.getElementById("caller-id");
 const playDemoBtn = document.getElementById("play-demo");
 const resetBtn = document.getElementById("reset-demo");
 const missedCallBtn = document.getElementById("missed-call");
+const lookupStatus = document.getElementById("lookup-status");
+const answerCard = document.getElementById("answer-card");
+const sheetTable = document.getElementById("sheet-table");
 
 let selectedCase = cases[0];
 let speaking = false;
 let demoTimers = [];
 
-function renderCases() {
-  caseList.innerHTML = "";
-  cases.forEach((item) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "case-card" + (item.id === selectedCase.id ? " active" : "");
-    button.innerHTML = `
-      <strong>${item.name} · ${item.scheme}</strong>
-      <div class="case-meta"><span>${item.location}</span><span>${item.stall}</span></div>
-      <p>${item.nextStep}</p>
-    `;
-    button.addEventListener("click", () => {
-      selectedCase = item;
-      renderCases();
+function renderSheet() {
+  document.getElementById("sheet-title").textContent = sheet.title;
+  document.getElementById("sheet-note").textContent = sheet.note;
+  const thead = sheetTable.querySelector("thead");
+  const tbody = sheetTable.querySelector("tbody");
+  thead.innerHTML = `<tr>${sheet.columns.map((col) => `<th>${col}</th>`).join("")}</tr>`;
+  tbody.innerHTML = cases
+    .map(
+      (row) => `
+      <tr data-id="${row.id}">
+        <td>${row.sno}</td>
+        <td>${row.name}</td>
+        <td>${row.phone}</td>
+        <td>${row.area}</td>
+        <td>${row.policy}</td>
+        <td><span class="status ${row.status === "Benefit secured" ? "ok" : "wait"}">${row.status}</span></td>
+        <td>${row.category}</td>
+        <td>${row.avni}</td>
+        <td>${row.remarks || "—"}</td>
+      </tr>`
+    )
+    .join("");
+
+  tbody.querySelectorAll("tr").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      selectedCase = cases.find((row) => row.id === tr.dataset.id);
+      markSelectedRow();
     });
-    caseList.appendChild(button);
   });
+  markSelectedRow();
+}
+
+function markSelectedRow() {
+  sheetTable.querySelectorAll("tbody tr").forEach((tr) => {
+    tr.classList.toggle("selected", tr.dataset.id === selectedCase.id);
+  });
+}
+
+function setLookup(text) {
+  lookupStatus.textContent = text;
+}
+
+function clearAnswer() {
+  answerCard.classList.remove("ready");
+  document.getElementById("ans-policy").textContent = "—";
+  document.getElementById("ans-status").textContent = "—";
+  document.getElementById("ans-remarks").textContent = "—";
+  document.getElementById("ans-next").textContent = "—";
+}
+
+function showAnswer(item) {
+  document.getElementById("ans-policy").textContent = item.policy;
+  document.getElementById("ans-status").textContent = item.status;
+  document.getElementById("ans-remarks").textContent = item.remarks || "None";
+  document.getElementById("ans-next").textContent = item.nextStep;
+  answerCard.classList.add("ready");
 }
 
 function setScreen(mode) {
@@ -72,16 +114,45 @@ function addLog(entry) {
   logList.prepend(item);
 }
 
+function clearSheetAnimation() {
+  sheetTable.querySelectorAll("tbody tr").forEach((tr) => {
+    tr.classList.remove("scanning", "match", "dim");
+  });
+}
+
+async function animateLookup(item) {
+  clearSheetAnimation();
+  clearAnswer();
+  setLookup(`Missed call from ${item.phone}. Searching Mobile No…`);
+  const rows = [...sheetTable.querySelectorAll("tbody tr")];
+  for (const tr of rows) {
+    rows.forEach((row) => row.classList.remove("scanning"));
+    tr.classList.add("scanning");
+    tr.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    await wait(180);
+  }
+  rows.forEach((tr) => {
+    tr.classList.remove("scanning");
+    tr.classList.toggle("match", tr.dataset.id === item.id);
+    tr.classList.toggle("dim", tr.dataset.id !== item.id);
+  });
+  const match = sheetTable.querySelector(`tr[data-id="${item.id}"]`);
+  if (match) match.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  setLookup(`Matched row ${item.sno}: ${item.name} · ${item.policy} · ${item.status}`);
+  await wait(450);
+  showAnswer(item);
+}
+
 async function runCallback(item, { handoff = false } = {}) {
   if (speaking) return;
   speaking = true;
   selectedCase = item;
-  renderCases();
+  markSelectedRow();
   callerId.textContent = item.phone;
   setScreen("call");
   callState.textContent = "Missed call received";
-  speechEl.textContent = "Saaras is calling back…";
-  await wait(900);
+  speechEl.textContent = "Looking up the field sheet…";
+  await animateLookup(item);
   callState.textContent = "Callback connected";
 
   for (const line of item.lines) {
@@ -90,8 +161,8 @@ async function runCallback(item, { handoff = false } = {}) {
   }
 
   addLog({
-    title: `${item.name} · ${item.scheme}`,
-    detail: `${item.stall}. Next: ${item.nextStep}. Logged for helpline follow-up.`,
+    title: `${item.name} · ${item.policy}`,
+    detail: `${item.status}. ${item.remarks || "No remark"}. Next: ${item.nextStep}. Logged for helpline follow-up.`,
   });
 
   if (handoff) {
@@ -121,12 +192,16 @@ function resetDemo() {
   speechEl.textContent = "Connecting…";
   callState.textContent = "Calling you back…";
   logList.innerHTML = '<li class="empty">No callback yet.</li>';
+  clearSheetAnimation();
+  clearAnswer();
+  setLookup("Waiting for a missed call.");
+  markSelectedRow();
 }
 
 async function playDemo() {
   resetDemo();
   selectedCase = cases[0];
-  renderCases();
+  markSelectedRow();
   await wait(400);
   await runCallback(selectedCase, { handoff: true });
 }
@@ -155,4 +230,4 @@ if (window.speechSynthesis) {
   window.speechSynthesis.onvoiceschanged = () => {};
 }
 
-renderCases();
+renderSheet();
